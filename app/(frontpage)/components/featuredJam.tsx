@@ -1,12 +1,14 @@
-import { spotlight } from '../jams'
-import { Button, container } from './controls'
+import Link from 'next/link'
+
+import type { Jam } from '../jamData'
+import { container } from './controls'
 import { JamInfo } from './jamInfo'
 
-const moonOverlay = [
+const heroOverlay = [
   'md:bg-[linear-gradient(90deg,#0b0d24ae,#0b0d2450_41%,transparent_62%),linear-gradient(0deg,#10112288,transparent_20%)]',
   'md:max-lg:bg-[linear-gradient(90deg,#0a092ade,#100f3355_48%,transparent_75%)]',
 ].join(' ')
-export function FeaturedJam({ today }: { today: number }) {
+export function FeaturedJam({ today, spotlight }: { today: number; spotlight: Jam[] }) {
   const item = spotlight[0]
 
   return (
@@ -22,7 +24,7 @@ export function FeaturedJam({ today }: { today: number }) {
       <img
         key={item.id}
         className="absolute inset-0 -z-20 h-[68%] w-full object-cover object-[76%_35%] md:h-full md:object-[56%_35%] lg:object-[58%_35%] wide:object-[50%_20%]"
-        src={item.art}
+        src={item.banner_image || item.cover_image}
         alt=""
         fetchPriority="high"
       />
@@ -32,7 +34,7 @@ export function FeaturedJam({ today }: { today: number }) {
         className={[
           'absolute inset-0 -z-10',
           'max-md:bg-[linear-gradient(0deg,#101127_0%,#101127_33%,#101127b8_49%,transparent_65%)]',
-          moonOverlay,
+          heroOverlay,
         ].join(' ')}
       />
 
@@ -47,7 +49,7 @@ export function FeaturedJam({ today }: { today: number }) {
 
         <h1
           className={[
-            'my-[7px] text-[clamp(36px,9.6vw,54px)] leading-[1.1]',
+            'my-[7px] text-[clamp(36px,9.6vw,54px)] leading-[1.1] wrap-anywhere',
             'font-[1000] tracking-[-.04em] text-white',
             'md:mt-3.5 md:mb-[9px] md:text-[6vw] nav:text-[4.7vw] lg:text-[clamp(44px,4.3vw,72px)]',
           ].join(' ')}
@@ -55,14 +57,17 @@ export function FeaturedJam({ today }: { today: number }) {
           {item.name}
         </h1>
         <p className="leading-normal text-balance text-[#e1e2f4] max-xs:min-h-[3em] md:text-[clamp(17px,1.35vw,20px)] md:max-lg:max-w-[300px]">
-          {item.prompt}
+          {item.short_description}
         </p>
         <JamInfo item={item} today={today} />
 
         <div className="flex items-center gap-3">
-          <Button className="min-w-[140px] text-base! md:min-h-12! md:min-w-[152px] md:gap-4! [&_i]:transition-transform hover:[&_i]:translate-x-[3px]">
+          <Link
+            href={`/jams/${item.slug}`}
+            className="inline-flex min-h-[46px] min-w-[140px] items-center justify-center gap-3 bg-gold text-base! font-black text-ink hover:bg-gold-hover md:min-h-12! md:min-w-[152px] md:gap-4! [&_i]:transition-transform hover:[&_i]:translate-x-[3px]"
+          >
             See More <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-          </Button>
+          </Link>
           <button
             disabled
             className={[

@@ -1,4 +1,4 @@
-import { categories, jams } from '../jams'
+import type { TagCount } from '../jamData'
 
 const links = [
   ['All Jams', 'layer-group'],
@@ -8,17 +8,13 @@ const links = [
   ['Joined', 'user-group'],
 ] as const
 
-const tags = categories
-  .map((name) => ({ name, count: jams.filter((jam) => jam.categories.includes(name)).length }))
-  .sort((a, b) => b.count - a.count)
-
 const row = [
   'flex min-h-10 w-full items-center gap-3 border-l-[3px] border-transparent px-3 text-left text-[15px] font-bold',
   'text-[#d5d5e7] hover:bg-white/5 hover:text-white',
   'aria-pressed:border-gold aria-pressed:bg-[#302b49] aria-pressed:text-white',
 ].join(' ')
 
-export function Sidebar() {
+export function Sidebar({ tags }: { tags: TagCount[] }) {
   return (
     <aside id="sidebar" className="hidden bg-[#181825] nav:block nav:border-r nav:border-line">
       <nav
@@ -38,16 +34,18 @@ export function Sidebar() {
           ))}
         </section>
 
-        <section className="border-t border-line pt-5">
-          <h2>Popular tags</h2>
-          {tags.map(({ name, count }) => (
-            <button disabled key={name} className={row}>
-              <i className="fa-solid fa-hashtag text-xs text-accent" aria-hidden="true" />
-              {name}
-              <span className="ml-auto text-xs text-muted">{count}</span>
-            </button>
-          ))}
-        </section>
+        {tags.length > 0 && (
+          <section className="border-t border-line pt-5">
+            <h2>Popular tags</h2>
+            {tags.map(({ name, count }) => (
+              <button disabled key={name} className={row}>
+                <i className="fa-solid fa-hashtag text-xs text-accent" aria-hidden="true" />
+                {name}
+                <span className="ml-auto text-xs text-muted">{count}</span>
+              </button>
+            ))}
+          </section>
+        )}
 
         <section className="border-t border-line pt-5">
           <h2>My jams</h2>

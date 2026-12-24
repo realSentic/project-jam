@@ -1,29 +1,33 @@
+import Link from 'next/link'
+
+import { AccountNav } from './accountNav'
 import { container } from './controls'
 
-function Logo({ footer = false }: { footer?: boolean }) {
+export function Logo({ footer = false }: { footer?: boolean }) {
   const size = footer
     ? 'text-[19px] md:text-[22px] [&_i]:text-[24px] md:[&_i]:text-[28px]'
     : 'text-[18px] xs:text-[22px] sm:text-[24px] wide:text-[26px] [&_i]:text-[22px] xs:[&_i]:text-[28px] sm:[&_i]:text-[32px]'
 
   return (
-    <span
+    <Link
+      href="/"
       className={`flex items-center gap-1 font-[1000] tracking-[-1.15px] whitespace-nowrap text-white xs:gap-[7px] sm:gap-2.5 ${size}`}
     >
       <i className="fa-solid fa-gamepad text-[#d4c5ff]" aria-hidden="true" />
       <span>
         Project <strong className="font-[1000] text-gold">Jam</strong>
       </span>
-    </span>
+    </Link>
   )
 }
 
 const navItem =
-  'flex h-full items-center border-b-[3px] border-transparent pt-[3px] hover:text-white aria-pressed:border-gold aria-pressed:text-white'
+  'flex h-full items-center border-b-[3px] border-transparent pt-[3px] hover:text-white aria-[current=page]:border-gold aria-[current=page]:text-white'
 
-export function Header() {
+export function Header({ detail = false }: { detail?: boolean } = {}) {
   return (
     <header id="home" className="sticky top-0 z-30 border-b border-line bg-[#191927] nav:h-navbar">
-      <div className="flex min-h-16 flex-wrap items-center gap-2 px-[4%] py-3 nav:h-full nav:flex-nowrap nav:gap-4 nav:px-6 nav:py-0 xl:gap-6 wide:gap-9">
+      <div className="flex min-h-16 flex-wrap items-center gap-2 px-[3%] py-3 nav:h-full nav:flex-nowrap nav:gap-4 nav:px-6 nav:py-0 xl:gap-6 wide:gap-9">
         <button
           disabled
           className="grid size-9 place-items-center text-bright hover:bg-raised nav:hidden"
@@ -38,13 +42,15 @@ export function Header() {
           aria-label="Main"
           className="hidden h-full shrink-0 items-center gap-6 text-[15px] font-extrabold text-[#d8d5ea] nav:flex"
         >
-          <button disabled className={navItem} aria-pressed="true">
+          <Link href="/" aria-current={detail ? undefined : 'page'} className={navItem}>
             Home
-          </button>
-          <button disabled className={navItem}>
+          </Link>
+          <Link href="/#jams" className={navItem}>
             Browse Jams
-          </button>
-          <span className={navItem}>Categories</span>
+          </Link>
+          <Link href="/#categories" className={navItem}>
+            Categories
+          </Link>
         </nav>
 
         <div
@@ -64,13 +70,7 @@ export function Header() {
           </button>
         </div>
 
-        <button
-          disabled
-          className="ml-auto flex h-10 shrink-0 items-center gap-2 bg-gold px-3 text-sm font-black text-ink nav:ml-0 nav:px-5"
-        >
-          <i className="fa-solid fa-user-plus max-sm:hidden!" aria-hidden="true" />
-          Sign Up
-        </button>
+        <AccountNav />
       </div>
     </header>
   )
@@ -91,13 +91,13 @@ export function Footer() {
           <Logo footer />
         </div>
 
-        <button disabled className="hover:text-white">
+        <Link href="/#jams" className="hover:text-white">
           Browse Jams
-        </button>
+        </Link>
 
-        <span className="col-start-2 row-start-1 hover:text-white">
+        <a href="#home" className="col-start-2 row-start-1 hover:text-white">
           Back to top <i className="fa-solid fa-arrow-up ml-1" aria-hidden="true" />
-        </span>
+        </a>
       </div>
     </footer>
   )

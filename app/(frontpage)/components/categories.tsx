@@ -1,20 +1,19 @@
-import { categories, jams } from '../jams'
+import type { TagCount } from '../jamData'
 import { Button, SectionHeading } from './controls'
 
-const icons = [
-  'fa-seedling text-[#96dfcd]',
-  'fa-stopwatch text-gold',
-  'fa-user text-accent',
-  'fa-chess-rook text-[#96dfcd]',
-  'fa-mug-hot text-gold',
-  'fa-compass text-accent',
-]
+const icons: Record<string, string> = {
+  'Beginner Friendly': 'fa-seedling text-[#96dfcd]',
+  '48 Hour': 'fa-stopwatch text-gold',
+  Solo: 'fa-user text-accent',
+  'Pixel Art': 'fa-chess-rook text-accent',
+  Cozy: 'fa-mug-hot text-gold',
+}
 
-export function Categories() {
-  const visible = categories.slice(0, 3)
+export function Categories({ tags }: { tags: TagCount[] }) {
+  const visible = tags.slice(0, 3)
 
   return (
-    <section id="categories" className="mt-7 scroll-mt-6 md:mt-10">
+    <section id="categories" className="mt-7 scroll-mt-32 md:mt-10 nav:scroll-mt-24">
       <SectionHeading title="Categories" icon="table-cells-large">
         <Button variant="link">
           See more
@@ -23,7 +22,7 @@ export function Categories() {
       </SectionHeading>
 
       <div className="grid gap-gutter wide:grid-cols-3">
-        {visible.map((name, i) => (
+        {visible.map(({ name, count }) => (
           <button
             disabled
             key={name}
@@ -36,14 +35,14 @@ export function Categories() {
             ].join(' ')}
           >
             <i
-              className={`fa-solid row-span-2 min-w-8 text-center text-[25px] ${icons[i]}`}
+              className={`fa-solid row-span-2 min-w-8 text-center text-[25px] ${icons[name] ?? 'fa-tag text-accent'}`}
               aria-hidden="true"
             />
             <strong className="text-[clamp(18px,1.4vw,21px)] font-[850] tracking-[-.4px]">
               {name}
             </strong>
             <span className="col-start-2 text-sm leading-[normal] text-muted">
-              {jams.filter((item) => item.categories.includes(name)).length} jams
+              {count} {count === 1 ? 'jam' : 'jams'}
             </span>
             <i
               className={[

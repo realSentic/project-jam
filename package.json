@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.0.0",
+    "@supabase/supabase-js": "2.121.0",
     "motion": "^15.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",

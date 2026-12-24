@@ -1,10 +1,12 @@
-import type { Jam } from '../jams'
+import type { Jam } from '../jamData'
 import { Button, SectionHeading } from './controls'
 import { JamCard } from './jamCard'
 
 type RowProps = { today: number; title: string; icon: string; items: Jam[] }
 
 export function JamRow({ title, icon, items, today }: RowProps) {
+  if (!items.length) return null
+
   return (
     <section aria-label={title} className="mt-7 md:mt-10">
       <SectionHeading title={title} icon={icon}>
@@ -24,15 +26,7 @@ export function JamRow({ title, icon, items, today }: RowProps) {
         </div>
       </SectionHeading>
 
-      <div
-        className={[
-          'relative grid snap-x snap-mandatory [scrollbar-width:none]',
-          'auto-cols-[75%] grid-flow-col gap-gutter overflow-x-hidden motion-safe:scroll-smooth',
-          'max-sm:-mr-[5.55%] max-sm:scroll-pr-[5vw] max-sm:pr-[5%]',
-          'sm:auto-cols-[calc((100%+var(--spacing-gutter))/var(--count)-var(--spacing-gutter))]',
-          'sm:[--count:2] md:[--count:3] nav:[--count:2] xl:[--count:3] min-[1300px]:[--count:4]',
-        ].join(' ')}
-      >
+      <div className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))] gap-gutter">
         {items.map((item) => (
           <JamCard key={item.id} item={item} today={today} />
         ))}

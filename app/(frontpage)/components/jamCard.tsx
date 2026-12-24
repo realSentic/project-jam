@@ -1,9 +1,10 @@
 'use client'
 
+import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 
-import type { Jam } from '../jams'
-import { JamDate, Participants } from './jamInfo'
+import { isLive, type Jam } from '../jamData'
+import { JamDate, JamGenre } from './jamInfo'
 
 export function JamCard({ item, today }: { item: Jam; today: number }) {
   const reduced = useReducedMotion()
@@ -11,7 +12,7 @@ export function JamCard({ item, today }: { item: Jam; today: number }) {
   return (
     <motion.article
       className={[
-        'group relative flex snap-start flex-col bg-surface inset-ring inset-ring-line',
+        'group relative flex min-w-0 flex-col bg-surface wrap-anywhere inset-ring inset-ring-line',
         'transition [--pad:14px]',
         'focus-within:bg-raised focus-within:inset-ring-accent/45',
         'hover:bg-raised hover:inset-ring-accent/45',
@@ -21,15 +22,15 @@ export function JamCard({ item, today }: { item: Jam; today: number }) {
     >
       <div className="relative overflow-hidden">
         <motion.img
-          src={item.art}
+          src={item.cover_image}
           alt=""
-          loading={item.start < 0 ? 'lazy' : 'eager'}
-          className="aspect-[1.85] w-full object-cover sm:aspect-2/1"
+          loading={isLive(item, today) ? 'lazy' : 'eager'}
+          className="aspect-[1.85] max-h-56 w-full object-cover sm:aspect-2/1"
           variants={{ hover: { scale: reduced ? 1 : 1.035 } }}
           transition={{ duration: 0.3 }}
         />
 
-        {item.start < 0 && (
+        {isLive(item, today) && (
           <span
             className={[
               'absolute top-[11px] left-[11px] flex items-center gap-1.5',
@@ -47,21 +48,26 @@ export function JamCard({ item, today }: { item: Jam; today: number }) {
         <JamDate item={item} today={today} compact />
 
         <h3 className="text-[clamp(19px,1.55vw,23px)] leading-[1.22] font-black tracking-[-.03em]">
-          {item.name}
+          <Link
+            href={`/jams/${item.slug}`}
+            className="after:absolute after:inset-0 hover:text-bright"
+          >
+            {item.name}
+          </Link>
         </h3>
 
         <p className="mt-[7px] text-[15px] leading-[1.45] font-[550] text-pretty text-[#c0c0d2]">
-          {item.prompt}
+          {item.short_description}
         </p>
       </div>
 
       <div className="mx-(--pad) mt-auto flex flex-wrap items-center justify-between gap-1.5 border-t border-line pt-[13px] pb-[15px]">
-        <Participants item={item} compact />
+        <JamGenre item={item} compact />
 
         <button
           disabled
           className={[
-            'relative flex min-h-9 min-w-[68px] items-center justify-center gap-1.5',
+            'pointer-events-none flex min-h-9 min-w-[68px] items-center justify-center gap-1.5',
             'bg-gold/6 px-[9px] text-[15px] font-black text-gold',
             'inset-ring inset-ring-gold/40',
             'hover:bg-gold hover:text-ink focus-visible:bg-gold focus-visible:text-ink',
