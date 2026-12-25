@@ -1,75 +1,117 @@
+'use client'
+
 import Link from 'next/link'
-
+import { useRef, useState, type ReactNode } from 'react'
 import { AccountNav } from './accountNav'
-import { container } from './controls'
+import { HostButton } from './controls'
 
-export function Logo({ footer = false }: { footer?: boolean }) {
-  const size = footer
-    ? 'text-[19px] md:text-[22px] [&_i]:text-[24px] md:[&_i]:text-[28px]'
-    : 'text-[18px] xs:text-[22px] sm:text-[24px] wide:text-[26px] [&_i]:text-[22px] xs:[&_i]:text-[28px] sm:[&_i]:text-[32px]'
-
+export function Logo() {
   return (
     <Link
       href="/"
-      className={`flex items-center gap-1 font-[1000] tracking-[-1.15px] whitespace-nowrap text-white xs:gap-[7px] sm:gap-2.5 ${size}`}
+      className="flex shrink-0 items-center gap-2 text-[17px] font-black tracking-tight sm:text-[21px]"
     >
-      <i className="fa-solid fa-gamepad text-[#d4c5ff]" aria-hidden="true" />
-      <span>
-        Project <strong className="font-[1000] text-gold">Jam</strong>
-      </span>
+      <img alt="" src="/assets/icons/icon.svg" width={34} height={32} className="w-7 sm:w-[34px]" />
+      <span className="-skew-x-12">Project Jam</span>
     </Link>
   )
 }
 
-const navItem =
-  'flex h-full items-center border-b-[3px] border-transparent pt-[3px] hover:text-white aria-[current=page]:border-gold aria-[current=page]:text-white'
-
-export function Header({ detail = false }: { detail?: boolean } = {}) {
+export function Header({
+  detail = false,
+  sidebar,
+  query = '',
+  categories = false,
+}: {
+  detail?: boolean
+  sidebar?: ReactNode
+  query?: string
+  categories?: boolean
+}) {
+  const drawer = useRef<HTMLDialogElement>(null)
+  const [search, setSearch] = useState(false)
+  const links = (
+    <>
+      <Link href="/" aria-current={!detail && !categories ? 'page' : undefined}>
+        Discover
+      </Link>
+      <Link href="/?view=categories" aria-current={categories ? 'page' : undefined}>
+        Categories
+      </Link>
+      <HostButton />
+    </>
+  )
   return (
-    <header id="home" className="sticky top-0 z-30 border-b border-line bg-[#191927] nav:h-navbar">
-      <div className="flex min-h-16 flex-wrap items-center gap-2 px-[3%] py-3 nav:h-full nav:flex-nowrap nav:gap-4 nav:px-6 nav:py-0 xl:gap-6 wide:gap-9">
-        <button
-          disabled
-          className="grid size-9 place-items-center text-bright hover:bg-raised nav:hidden"
-          aria-label="Browse menu"
-        >
-          <i className="fa-solid fa-bars" aria-hidden="true" />
-        </button>
-
-        <Logo />
-
-        <nav
-          aria-label="Main"
-          className="hidden h-full shrink-0 items-center gap-6 text-[15px] font-extrabold text-[#d8d5ea] nav:flex"
-        >
-          <Link href="/" aria-current={detail ? undefined : 'page'} className={navItem}>
-            Home
-          </Link>
-          <Link href="/#jams" className={navItem}>
-            Browse Jams
-          </Link>
-          <Link href="/#categories" className={navItem}>
-            Categories
-          </Link>
-        </nav>
-
-        <div
-          role="search"
-          className="order-last flex h-10 w-full min-w-0 items-center border border-white/15 bg-night focus-within:border-accent nav:order-none nav:ml-auto nav:max-w-[410px]"
-        >
-          <input
-            disabled
-            name="query"
-            type="search"
-            aria-label="Search jams and tags"
-            placeholder="Search jams and tags"
-            className="min-w-0 flex-1 px-3 text-[15px] outline-none! placeholder:text-muted"
-          />
-          <button disabled aria-label="Search" className="h-full w-11 text-bright hover:text-gold">
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+    <header className="sticky top-0 z-40 flex h-navbar items-center gap-2 border-b border-line bg-night px-3 sm:gap-4 sm:px-5 nav:gap-0 nav:px-0">
+      <button
+        className="grid size-8 place-items-center nav:hidden"
+        aria-label="Open menu"
+        onClick={() => drawer.current?.showModal()}
+      >
+        <i className="fa-solid fa-bars" />
+      </button>
+      <dialog
+        ref={drawer}
+        aria-label="Navigation"
+        className="m-0 h-dvh max-h-none w-72 bg-surface text-foreground backdrop:bg-black/70"
+      >
+        <div className="flex items-center justify-between px-4 py-3">
+          <Logo />
+          <button
+            className="size-9"
+            aria-label="Close menu"
+            onClick={() => drawer.current?.close()}
+          >
+            <i className="fa-solid fa-xmark" />
           </button>
         </div>
-
+        <div
+          onClick={(event) => {
+            if ((event.target as Element).closest('a')) drawer.current?.close()
+          }}
+        >
+          <nav className="grid gap-4 border-y border-line p-5 text-left text-sm [&_button]:text-left">
+            {links}
+            <Link href="/sign-in" className="xs:hidden">
+              Log in
+            </Link>
+          </nav>
+          {sidebar}
+        </div>
+      </dialog>
+      <div className="nav:w-sidebar nav:pl-6">
+        <Logo />
+      </div>
+      <nav className="hidden h-full items-center gap-[clamp(20px,2.7vw,48px)] pl-6 text-sm font-extrabold nav:flex [&>*]:flex [&>*]:h-full [&>*]:items-center [&>*]:border-b-[3px] [&>*]:border-transparent [&>*]:pt-[3px] [&>*:hover]:text-bright [&>[aria-current]]:border-accent">
+        {links}
+      </nav>
+      <button
+        className="ml-auto size-8 md:hidden"
+        aria-label="Toggle search"
+        aria-expanded={search}
+        onClick={() => setSearch(!search)}
+      >
+        <i className="fa-solid fa-magnifying-glass" />
+      </button>
+      <form
+        role="search"
+        action="/"
+        className={`${search ? 'flex' : 'hidden'} items-center border border-white/30 bg-surface text-[13px] max-md:absolute max-md:inset-x-2 max-md:top-full max-md:shadow-lg md:mr-5 md:ml-auto md:flex md:w-[min(22vw,340px)]`}
+      >
+        <button className="size-8 shrink-0" aria-label="Search">
+          <i className="fa-solid fa-magnifying-glass" />
+        </button>
+        <input
+          key={query}
+          type="search"
+          name="q"
+          defaultValue={query}
+          placeholder="Search jams or people"
+          aria-label="Search jams, tags and people"
+          className="h-10 min-w-0 flex-1 pr-2 font-medium placeholder:text-muted md:h-8"
+        />
+      </form>
+      <div className="nav:pr-6">
         <AccountNav />
       </div>
     </header>
@@ -78,27 +120,12 @@ export function Header({ detail = false }: { detail?: boolean } = {}) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-night text-[#d8d5ea]">
-      <div
-        className={[
-          container,
-          'grid grid-cols-[1fr_auto] items-center gap-[18px]',
-          'py-[26px] text-sm leading-[normal] font-[750]',
-          'md:flex md:gap-7 md:py-9 md:text-[15px] [&_button]:text-left',
-        ].join(' ')}
-      >
-        <div className="mr-auto">
-          <Logo footer />
-        </div>
-
-        <Link href="/#jams" className="hover:text-white">
-          Browse Jams
-        </Link>
-
-        <a href="#home" className="col-start-2 row-start-1 hover:text-white">
-          Back to top <i className="fa-solid fa-arrow-up ml-1" aria-hidden="true" />
-        </a>
-      </div>
+    <footer className="mx-auto mt-10 flex w-full items-center gap-5 border-t border-line py-6 text-xs text-muted">
+      <span className="mr-auto">© Project Jam</span>
+      <Link href="/?view=all">Browse jams</Link>
+      <a href="#">
+        Back to top <i className="fa-solid fa-arrow-up ml-1" />
+      </a>
     </footer>
   )
 }

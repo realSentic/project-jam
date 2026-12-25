@@ -1,0 +1,159 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  --soft: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --tint: color-mix(in srgb, var(--pop) 7%, var(--paper));
+}
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.page[data-pattern='stars']::before {
+  background: var(--pop);
+  mask: url('/assets/icons/profile-stars.svg') repeat;
+  opacity: 0.42;
+}
+.page[data-pattern='grid']::before {
+  opacity: 0.07;
+  background-image:
+    linear-gradient(var(--ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.page[data-pattern='checks']::before {
+  opacity: 0.055;
+  background: repeating-conic-gradient(var(--pop) 0 25%, transparent 0 50%) 0 0 / 48px 48px;
+}
+.page[data-pattern='moon']::before {
+  background-image: url('/assets/images/jams/moon.webp');
+}
+.page[data-pattern='city']::before {
+  background-image: url('/assets/images/jams/1.webp');
+}
+.page[data-pattern='snow']::before {
+  background-image: url('/assets/images/jams/14.webp');
+}
+.page:is([data-pattern='moon'], [data-pattern='city'], [data-pattern='snow'])::before {
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+  opacity: 0.32;
+  mask-image: linear-gradient(to right, black, transparent 37%, transparent 63%, black);
+}
+.page[data-font='mono'] main {
+  font-family: ui-monospace, Consolas, monospace;
+}
+.page[data-font='serif'] main {
+  font-family: Georgia, serif;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  padding-block: clamp(42px, 6vw, 78px) 42px;
+}
+.page[data-align='center'] .identity {
+  flex-direction: column;
+  text-align: center;
+  gap: 1.25rem;
+}
+.page[data-align='center'] .details {
+  justify-content: center;
+}
+.avatar {
+  width: clamp(92px, 10vw, 124px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  position: relative;
+  border: 4px solid var(--paper);
+  outline: 2px solid var(--pop);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--pop) 30%, var(--paper));
+}
+.avatar::after,
+.avatar::before {
+  position: absolute;
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--pop);
+  top: -10px;
+  left: -10px;
+}
+.avatar::after {
+  top: auto;
+  left: auto;
+  bottom: -10px;
+  right: -10px;
+}
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.page main a:hover {
+  color: var(--pop);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page main :focus-visible {
+  outline-color: var(--pop);
+}
+.page footer {
+  color: var(--soft);
+  border-color: var(--line);
+}
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 24px;
+}
+.cover {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: var(--tint);
+}
+.page[data-layout='list'] .games {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.page[data-layout='list'] article {
+  display: grid;
+  grid-template-columns: min(31%, 180px) minmax(0, 1fr);
+  column-gap: 20px;
+  align-items: center;
+}
+.page[data-layout='list'] .cover {
+  grid-row: span 2;
+}
+.page[data-layout='list'] .gameName {
+  align-self: end;
+  margin: 0;
+}
+.page[data-layout='list'] .jamLink {
+  align-self: start;
+}
+@media (max-width: 510px) {
+  .identity {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .page[data-align='center'] .identity {
+    align-items: center;
+  }
+  .page:is([data-pattern='moon'], [data-pattern='city'], [data-pattern='snow'])::before {
+    opacity: 0.15;
+    mask-image: none;
+  }
+}

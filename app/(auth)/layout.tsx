@@ -1,15 +1,14 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 
 import { Logo } from '../(frontpage)/components/navigation'
-import { loadJams } from '../lib/jamQueries'
+import { loadJamCovers } from '../lib/jamQueries'
 import { Mosaic } from './mosaic'
 
 export const dynamic = 'force-dynamic'
 
-export default async function AuthLayout({ children }: { children: ReactNode }) {
-  const jams = await loadJams(Date.now()).catch(() => [])
-  const covers = jams.slice(0, 15).map((jam) => jam.cover_image)
+async function JamBackground() {
+  const covers = await loadJamCovers(Date.now()).catch(() => [])
   const images = Array.from(
     new Set([
       ...covers,
@@ -19,9 +18,15 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
     ]),
   )
 
+  return <Mosaic images={images} />
+}
+
+export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className="relative isolate flex min-h-svh flex-col justify-center px-6 pt-[max(27svh,140px)] pb-12 nav:py-24 nav:pr-[8%]">
-      <Mosaic images={images} />
+      <Suspense fallback={null}>
+        <JamBackground />
+      </Suspense>
       <header className="absolute inset-x-5 top-6 flex items-center justify-between nav:inset-x-10 nav:top-8">
         <Logo />
         <Link

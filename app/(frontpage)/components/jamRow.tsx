@@ -1,36 +1,34 @@
+import type { ReactNode } from 'react'
 import type { Jam } from '../jamData'
-import { Button, SectionHeading } from './controls'
-import { JamCard } from './jamCard'
+import { SectionHeading, grid, previewGrid } from './controls'
+import { JamCard, type CardActions } from './jamCard'
 
-type RowProps = { today: number; title: string; icon: string; items: Jam[] }
-
-export function JamRow({ title, icon, items, today }: RowProps) {
-  if (!items.length) return null
-
+type Props = CardActions & {
+  title: string
+  icon: string
+  items: Jam[]
+  view?: string
+  children?: ReactNode
+  note?: string
+}
+export function JamRow({ title, icon, items, view, children, note, ...actions }: Props) {
   return (
-    <section aria-label={title} className="mt-7 md:mt-10">
-      <SectionHeading title={title} icon={icon}>
-        <div className="flex items-center gap-[7px] md:gap-[9px]">
-          {[-1, 1].map((direction) => (
-            <Button
-              variant="icon"
-              key={direction}
-              aria-label={(direction < 0 ? 'Previous ' : 'Next ') + title}
-            >
-              <i
-                className={direction < 0 ? 'fa-solid fa-chevron-left' : 'fa-solid fa-chevron-right'}
-                aria-hidden="true"
-              />
-            </Button>
+    <section>
+      <SectionHeading title={title} icon={icon} view={view}>
+        {children}
+      </SectionHeading>
+      {note && <p className="-mt-1 mb-4 text-xs text-muted">{note}</p>}
+      {items.length ? (
+        <div className={view ? previewGrid : grid}>
+          {(view ? items.slice(0, 5) : items).map((item) => (
+            <JamCard key={item.id} item={item} {...actions} />
           ))}
         </div>
-      </SectionHeading>
-
-      <div className="grid [grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))] gap-gutter">
-        {items.map((item) => (
-          <JamCard key={item.id} item={item} today={today} />
-        ))}
-      </div>
+      ) : (
+        <p className="py-5 text-sm text-muted">
+          {title === 'Saved' ? 'Bookmark a jam to save it in this browser.' : 'No matching jams.'}
+        </p>
+      )}
     </section>
   )
 }

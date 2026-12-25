@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path fill="#b3a1ff" d="M448 64c106 0 192 86 192 192S554 448 448 448l-256 0C86 448 0 362 0 256S86 64 192 64l256 0zM192 176c-13.3 0-24 10.7-24 24l0 32-32 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l32 0 0 32c0 13.3 10.7 24 24 24s24-10.7 24-24l0-32 32 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-32 0 0-32c0-13.3-10.7-24-24-24zm240 96a32 32 0 1 0 0 64 32 32 0 1 0 0-64zm64-96a32 32 0 1 0 0 64 32 32 0 1 0 0-64z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22" shape-rendering="crispEdges">
+<path fill="#891636" d="M4 6h16v3h2v10h-2v2H4v-2H2V9h2z"/>
+<path fill="#ed3553" d="M4 8h16v2h1v8h-2v2H5v-2H3v-8h1z"/>
+<path fill="#bc2046" d="M5 9h14v2h1v6h-2v2H6v-2H5z"/>
+<path fill="#ff7381" d="M4 11h2v5H4zm2 6h2v2H6zm12 1h2v1h-2z"/>
+<path fill="#fff6e6" d="M7 12h2v3H7zm8 0h2v3h-2zm-5 4h4v1h-4zm-1-1h1v1H9zm5 0h1v1h-1z"/>
+<path fill="#ff475f" d="M4 1h16v4h2v2h2v2h-5V8H5v1H0V7h2V5h2z"/>
+<path fill="#fff6e6" d="M5 1h3v3H5zm6 0h3v3h-3zm6 0h2v3h-2zM8 4h3v3H8zm6 0h3v3h-3zM2 6h3v2H2zm17 0h3v2h-3z"/>
+<path fill="#72132d" d="M4 7h16v1H4z"/></svg>

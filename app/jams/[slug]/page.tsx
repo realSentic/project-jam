@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Footer, Header } from '../../(frontpage)/components/navigation'
@@ -7,9 +8,6 @@ import { Countdown } from './countdown'
 import { JamBody } from './jamBody'
 
 type Props = { params: Promise<{ slug: string }> }
-
-// Temporary display identity until the public profiles table exists.
-const demoHostId = '81c22281-3bfc-4509-9a20-f28aaf98a6f4'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const jam = await loadJam((await params).slug)
@@ -21,8 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function JamPage({ params }: Props) {
   const jam = await loadJam((await params).slug)
   if (!jam) notFound()
-
-  const demo = jam.host_id === demoHostId
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -58,24 +54,16 @@ export default async function JamPage({ params }: Props) {
               {jam.name}
             </h1>
 
-            {jam.hostName && (
+            {jam.hostName && jam.hostUsername && (
               <p className="mt-2 text-[15px] wrap-anywhere text-muted">
-                Hosted by <strong className="font-extrabold text-bright">{jam.hostName}</strong>
+                Hosted by{' '}
+                <Link
+                  href={'/profile/u/' + jam.hostUsername}
+                  className="font-extrabold text-bright hover:underline"
+                >
+                  {jam.hostName}
+                </Link>
               </p>
-            )}
-            {demo && (
-              <>
-                <dl className="mt-4 flex items-center justify-center divide-x divide-white/15">
-                  {['Joined', 'Entries'].map((label) => (
-                    <div key={label} className="flex flex-row-reverse items-center gap-2 px-5">
-                      <dt className="text-xs font-black tracking-widest text-muted uppercase">
-                        {label}
-                      </dt>
-                      <dd className="text-2xl leading-none font-black text-gold">0</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
             )}
           </div>
 

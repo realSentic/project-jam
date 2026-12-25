@@ -24,26 +24,36 @@ export function AccountNav() {
   }
 
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-3 text-sm font-black nav:ml-0">
+    <div className="flex shrink-0 items-center gap-2 text-[13px] font-extrabold sm:gap-5">
       {id ? (
         <>
-          <Link className="text-bright hover:text-white" href="/profile">
-            Profile
+          <Link
+            className="grid h-10 place-items-center text-bright hover:text-white max-sm:w-8 max-sm:text-base"
+            href="/profile"
+            title="Profile"
+          >
+            <i aria-hidden className="fa-solid fa-user sm:hidden!" />
+            <span className="max-sm:sr-only">Profile</span>
           </Link>
-          <button onClick={signOut} className="h-10 text-gold">
-            {failed ? 'Retry' : 'Sign out'}
+          <button
+            onClick={signOut}
+            className="h-10 text-gold max-sm:w-8 max-sm:text-base"
+            title={failed ? 'Retry' : 'Sign out'}
+          >
+            <i aria-hidden className="fa-solid fa-right-from-bracket sm:hidden!" />
+            <span className="max-sm:sr-only">{failed ? 'Retry' : 'Sign out'}</span>
           </button>
         </>
       ) : (
         <>
-          <Link href="/sign-in" className="hidden text-bright hover:text-white xs:block">
-            Sign in
+          <Link href="/sign-in" className="hover:text-bright max-xs:sr-only">
+            Log in
           </Link>
           <Link
             href="/sign-up"
-            className="flex h-10 items-center gap-2 bg-gold px-3 text-ink hover:bg-gold-hover nav:px-5"
+            className="flex h-8 items-center bg-accent px-3 text-ink hover:bg-bright sm:px-4"
           >
-            <i className="fa-solid fa-user-plus max-sm:hidden!" aria-hidden="true" /> Sign Up
+            Sign up
           </Link>
         </>
       )}

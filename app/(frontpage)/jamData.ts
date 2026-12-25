@@ -44,10 +44,19 @@ export function dates(item: Jam) {
 export function endsIn(item: Jam, today: number) {
   const minutes = Math.ceil((Date.parse(item.ends_at) - today) / 60000)
   const [amount, unit] =
-    minutes > 1440
+    minutes >= 1440
       ? [Math.ceil(minutes / 1440), 'day']
-      : minutes > 60
+      : minutes >= 60
         ? [Math.ceil(minutes / 60), 'hour']
         : [minutes, 'minute']
-  return `Ends in ${amount} ${unit}${amount === 1 ? '' : 's'}`
+  return `Ends in ${amount}${unit[0]}`
+}
+
+// Tag frequency is the available popularity signal for published jams.
+export function trendingJams(items: Jam[], tags: TagCount[]) {
+  const counts = new Map(tags.map((tag) => [tag.name, tag.count]))
+  const score = (jam: Jam) =>
+    jam.tags.reduce((total, tag) => total + (counts.get(tag.name) ?? 0), 0) /
+    Math.max(1, jam.tags.length)
+  return items.filter((item) => item.tags.length).sort((a, b) => score(b) - score(a))
 }

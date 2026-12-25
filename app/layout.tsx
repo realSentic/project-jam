@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import localFont from 'next/font/local'
+import { Kumbh_Sans } from 'next/font/google'
 import type { ReactNode } from 'react'
 
 import './globals.css'
 
-const nunito = localFont({
-  src: '../public/assets/fonts/nunito/Nunito.ttf',
-  weight: '200 1000',
+const kumbhSans = Kumbh_Sans({
+  subsets: ['latin'],
   display: 'swap',
 })
 
@@ -31,7 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
       <body
         className={[
-          nunito.className,
+          kumbhSans.className,
           'bg-canvas leading-[normal] font-semibold text-foreground',
           'selection:bg-bright selection:text-ink',
           'motion-reduce:[&_*]:transition-none',

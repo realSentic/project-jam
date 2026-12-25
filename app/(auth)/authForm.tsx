@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { getSupabase } from '../lib/supabase'
+import { checkPassword, PasswordMeter } from './passwordMeter'
 
 const screens = {
   'sign-up': ['Join Project Jam', 'Create a profile to host and join game jams.', 'Create account'],
@@ -25,6 +26,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [checks, setChecks] = useState(() => checkPassword(''))
 
   useEffect(() => {
     const supabase = getSupabase()
@@ -41,6 +43,10 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const values = new FormData(event.currentTarget)
     const email = String(values.get('email') ?? '').trim()
     const password = String(values.get('password') ?? '')
+    if (signup && !checkPassword(password).every(Boolean)) {
+      setChecks(checkPassword(password))
+      return
+    }
     setBusy(true)
     setError('')
 
@@ -64,9 +70,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
         })
         if (error) throw error
         if (!data.session) {
-          setNotice(
-            'Check your inbox for a verification link. If you already have an account, sign in instead.',
-          )
+          setNotice('Open the link in your email to finish setting up your Project Jam account.')
           return
         }
       } else if (signin) {
@@ -91,6 +95,46 @@ export function AuthForm({ mode }: { mode: Mode }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  if (signup && notice) {
+    return (
+      <section className="text-left" aria-labelledby="verification-title">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 28 22"
+          shapeRendering="crispEdges"
+          className="mb-5 w-14"
+        >
+          <path fill="#ff576e" d="M0 7h2V5h3V3h4V1h10v2h4v2h3v2h2v15H0z" />
+          <path fill="#fffaf1" d="M4 2h20v16H4z" />
+          <path
+            fill="#ed3553"
+            d="M9 6h1V5h3v1h2V5h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1V9H9z"
+          />
+          <path fill="#ff8592" d="M0 7h2v2h3v2h3v2h3v2h6v-2h3v-2h3V9h3V7h2v13H0z" />
+          <path fill="#ff576e" d="M0 20h3v-2h3v-2h3v-2h10v2h3v2h3v2h3v2H0z" />
+        </svg>
+        <h1
+          id="verification-title"
+          className="text-[clamp(28px,7vw,36px)] leading-tight font-black tracking-tight"
+        >
+          Check your email
+        </h1>
+        <p role="status" className="mt-3 leading-6 font-medium text-pretty text-muted">
+          {notice}
+        </p>
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-2 border-t border-line pt-5 text-sm text-muted">
+          Already have an account?
+          <Link
+            href="/sign-in"
+            className="font-extrabold whitespace-nowrap text-bright hover:underline"
+          >
+            Sign in <i className="fa-solid fa-arrow-right ml-1 text-xs" aria-hidden="true" />
+          </Link>
+        </p>
+      </section>
+    )
   }
 
   return (
@@ -123,13 +167,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 placeholder={signin ? 'Enter your password' : 'Create a password'}
                 icon="lock"
                 signin={signin}
+                checks={signup ? checks : undefined}
+                onPassword={signup ? (value) => setChecks(checkPassword(value)) : undefined}
               />
             )}
           </div>
 
-          {(signup || reset) && (
-            <p className="mt-1.5 text-[13px] text-muted">Use at least 8 characters.</p>
-          )}
+          {reset && <p className="mt-1.5 text-[13px] text-muted">Use at least 8 characters.</p>}
           {error && (
             <p role="alert" className="mt-4 text-sm font-bold text-red-300">
               {error}{' '}
@@ -143,7 +187,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || (signup && !checks.every(Boolean))}
             className="mt-6 flex h-[50px] w-full items-center justify-center gap-3 bg-gold text-[17px] font-black text-ink hover:bg-gold-hover disabled:opacity-60"
           >
             {busy ? 'Please wait…' : action}{' '}
@@ -176,13 +220,17 @@ type FieldProps = {
   placeholder: string
   icon: string
   signin?: boolean
+  checks?: boolean[]
+  onPassword?: (value: string) => void
 }
 
-function Field({ name, label, placeholder, icon, signin }: FieldProps) {
+function Field({ name, label, placeholder, icon, signin, onPassword, checks }: FieldProps) {
   const [visible, setVisible] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [empty, setEmpty] = useState(true)
   const password = name === 'password'
   return (
-    <div>
+    <div className="relative">
       <div className="mb-1.5 flex items-center justify-between text-[15px] font-extrabold">
         <label htmlFor={name}>{label}</label>
         {signin && (
@@ -201,7 +249,25 @@ function Field({ name, label, placeholder, icon, signin }: FieldProps) {
           autoComplete={password ? (signin ? 'current-password' : 'new-password') : name}
           pattern={name === 'username' ? '[A-Za-z0-9_]{3,24}' : undefined}
           title={name === 'username' ? '3–24 letters, numbers or underscores' : undefined}
-          minLength={password && !signin ? 8 : undefined}
+          minLength={password && !signin && !onPassword ? 8 : undefined}
+          aria-describedby={checks && focused ? 'password-meter' : undefined}
+          onFocus={
+            checks
+              ? (event) => {
+                  setEmpty(!event.currentTarget.value)
+                  setFocused(true)
+                }
+              : undefined
+          }
+          onBlur={checks ? () => setFocused(false) : undefined}
+          onChange={
+            onPassword
+              ? (event) => {
+                  setEmpty(!event.currentTarget.value)
+                  onPassword(event.currentTarget.value)
+                }
+              : undefined
+          }
           className="h-full min-w-0 flex-1 text-foreground outline-none! placeholder:text-muted md:text-[15px]"
           placeholder={placeholder}
         />
@@ -219,6 +285,7 @@ function Field({ name, label, placeholder, icon, signin }: FieldProps) {
           </button>
         )}
       </div>
+      {checks && <PasswordMeter checks={checks} focused={focused} empty={empty} />}
     </div>
   )
 }

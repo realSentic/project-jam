@@ -1,20 +1,21 @@
 @import 'tailwindcss' source('./');
 
 @theme {
-  --spacing-navbar: 73px;
-  --color-night: #10111e;
-  --color-canvas: #12121d;
-  --color-surface: #1e1f30;
-  --color-raised: #252639;
-  --color-line: #ffffff18;
-  --color-foreground: #f8f8ff;
-  --color-muted: #b7bad1;
-  --color-accent: #b3a1ff;
-  --color-bright: #cdc2ff;
-  --color-ink: #221930;
-  --color-gold: #ffda84;
-  --color-gold-hover: #ffe6a6;
-  --spacing-gutter: clamp(15px, 1.4vw, 22px);
+  --spacing-navbar: 58px;
+  --spacing-sidebar: clamp(210px, 17vw, 254px);
+  --color-night: #100d19;
+  --color-canvas: #0f0c18;
+  --color-surface: #1d182a;
+  --color-raised: #2b2238;
+  --color-line: #ffffff26;
+  --color-foreground: #fffaf1;
+  --color-muted: #c2b9ce;
+  --color-accent: #ff576e;
+  --color-bright: #ff8592;
+  --color-ink: #1e0a13;
+  --color-gold: #ff7284;
+  --color-gold-hover: #ff98a3;
+  --spacing-gutter: clamp(12px, 1.1vw, 20px);
 
   --breakpoint-*: initial;
   --breakpoint-xs: 366px;
@@ -24,4 +25,12 @@
   --breakpoint-lg: 966px;
   --breakpoint-xl: 1021px;
   --breakpoint-wide: 1151px;
+}
+
+html {
+  scroll-padding-top: calc(var(--spacing-navbar) + 16px);
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
 }
